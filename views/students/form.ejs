@@ -3,9 +3,9 @@
     <a href="/students" class="btn btn-outline-secondary">Back to students</a>
 </div>
 <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
-<form method="post" action="<%= student.id ? '/students/' + student.id : '/students' %>" class="card border-0 shadow-sm" id="student-form">
+<form method="post" action="<%= student.id ? '/students/' + student.id : '/students' %>" class="card border-0 shadow-sm student-form-shell" id="student-form">
     <div class="card-body">
-        <section class="mb-4">
+        <section class="mb-4 student-form-section">
             <h2 class="h5 border-bottom pb-2 mb-3">1. Personal Information</h2>
             <div class="row g-3">
                 <div class="col-12"><label class="form-label" for="student-image">Student image</label><div class="d-flex align-items-center gap-3"><% if (student.hasImage) { %><img id="student-image-preview" src="/students/<%= student.id %>/image" alt="Student image" class="rounded-circle" style="width:76px;height:76px;object-fit:cover"><% } else { %><img id="student-image-preview" alt="Image preview" class="rounded-circle d-none" style="width:76px;height:76px;object-fit:cover"><% } %><input class="form-control" id="student-image" type="file" accept="image/jpeg,image/png,image/webp"><input type="hidden" id="image-data" name="image_data"><input type="hidden" name="has_image" value="<%= student.hasImage ? '1' : '' %>"></div><div class="form-text">JPG, PNG, or WebP; maximum 2 MB.</div><% if (student.hasImage) { %><div class="form-check mt-2"><input class="form-check-input" type="checkbox" id="remove-image" name="remove_image"><label class="form-check-label" for="remove-image">Remove current image</label></div><% } %></div>
@@ -23,7 +23,7 @@
                 <div class="col-md-4"><label class="form-label" for="board">Board *</label><select class="form-select" id="board" name="board" required><option value="">Select board</option><option value="NIOS" <%= student.board === 'NIOS' ? 'selected' : '' %>>NIOS</option><option value="BOSSE" <%= student.board === 'BOSSE' ? 'selected' : '' %>>BOSSE</option></select></div>
                 <div class="col-md-4"><label class="form-label" for="student-class">Class *</label><select class="form-select" id="student-class" name="student_class" required><option value="">Select Class</option><% ['10th','12th'].forEach(v => { %><option value="<%= v %>" <%= student.student_class === v ? 'selected' : '' %>><%= v %></option><% }) %></select></div>
                 <div class="col-12" id="subjects-section" hidden>
-                    <label class="form-label">Select Subjects *</label>
+                    <div class="subject-picker-heading"><div><label class="form-label mb-1">Select Subjects *</label><p class="small text-muted mb-0">Tick the subjects selected by the student.</p></div><span class="badge rounded-pill bg-primary-subtle text-primary" id="selected-subject-count">0 selected</span></div>
                     <div class="row g-3" id="subject-groups"></div>
                     <div class="form-text mt-2">BOSSE: Language 1–2, Non-Language 2–4, Vocational maximum 2. (P) denotes practical.</div>
                     <small class="text-muted d-block mt-2" id="subject-hint"></small>
@@ -32,7 +32,7 @@
                 <div class="col-md-6"><label class="form-label" for="subcategory-id">Subcategory</label><select class="form-select" id="subcategory-id" name="subcategory_id"><option value="">Select subcategory</option><% subcategories.forEach(subcategory => { %><option value="<%= subcategory.id %>" <%= String(student.subcategory_id) === String(subcategory.id) ? 'selected' : '' %>><%= subcategory.name %></option><% }) %></select></div>
             </div>
         </section>
-        <section>
+        <section class="student-form-section">
             <h2 class="h5 border-bottom pb-2 mb-3">3. Fee Information</h2>
             <div class="row g-3">
                 <div class="col-md-6"><label class="form-label" for="total-fee">Total Course Fee (₹) *</label><input class="form-control" id="total-fee" name="total_fee" type="number" min="0" max="99999999.99" step="0.01" value="<%= student.total_fee ?? '0.00' %>" required></div>
@@ -60,6 +60,8 @@
     const subjectSection = document.getElementById('subjects-section');
     const subjectGroups = document.getElementById('subject-groups');
     const subjectHint = document.getElementById('subject-hint');
+    const subjectCount = document.getElementById('selected-subject-count');
+    let activeSubjectConfig = null;
     const selectedBefore = new Set(<%- JSON.stringify(student.selected_subjects || []) %>);
     let imageRead = Promise.resolve();
     async function loadSubjects() {
@@ -71,20 +73,21 @@
         const response = await fetch('/students/subject-options?board=' + encodeURIComponent(board) + '&student_class=' + encodeURIComponent(level));
         if (!response.ok) { subjectHint.textContent = 'Subjects could not be loaded.'; return; }
         const config = await response.json();
+        activeSubjectConfig = config;
         config.groups.forEach(group => {
             const col = document.createElement('div');
-            col.className = 'col-12 col-md-4';
+            col.className = 'col-12 col-md-4 subject-group-column';
             const panel = document.createElement('div');
-            panel.className = 'border rounded p-3 h-100';
+            panel.className = 'subject-group-card h-100';
             const heading = document.createElement('h3');
-            heading.className = 'h6 mb-3';
+            heading.className = 'h6 mb-3 subject-group-title';
             heading.textContent = group.label;
             panel.append(heading);
             group.subjects.forEach(subject => {
                 const value = subject.code + '|' + subject.name;
                 const id = 'subject-' + group.key + '-' + group.subjects.indexOf(subject);
                 const wrapper = document.createElement('div');
-                wrapper.className = 'form-check mb-2';
+                wrapper.className = 'form-check subject-option-row';
                 const input = document.createElement('input');
                 input.type = 'checkbox';
                 input.className = 'form-check-input subject-choice';
@@ -92,6 +95,7 @@
                 input.value = value;
                 input.id = id;
                 input.dataset.group = group.key;
+                input.dataset.max = config.rules[group.key]?.max || '';
                 input.checked = selectedBefore.has(value);
                 const label = document.createElement('label');
                 label.className = 'form-check-label small';
@@ -108,15 +112,18 @@
             return group.label + ': min ' + rule.min + ', max ' + rule.max;
         });
         subjectHint.textContent = rules.join(' | ') || 'Choose applicable subjects from the list.';
+        updateSubjectCount();
     }
+    function updateSubjectCount() { subjectCount.textContent = subjectGroups.querySelectorAll('.subject-choice:checked').length + ' selected'; }
     boardSelect.addEventListener('change', () => { selectedBefore.clear(); loadSubjects(); });
     studentClass.addEventListener('change', () => { selectedBefore.clear(); loadSubjects(); });
     subjectGroups.addEventListener('change', event => {
         const input = event.target;
         if (!input.matches('.subject-choice') || !input.checked) return;
-        const configMax = boardSelect.value === 'BOSSE' ? (input.dataset.group === 'language' ? 2 : input.dataset.group === 'nonLanguage' ? 4 : 2) : 0;
+        const configMax = Number(input.dataset.max || 0);
         const count = subjectGroups.querySelectorAll('.subject-choice[data-group="' + input.dataset.group + '"]:checked').length;
         if (configMax && count > configMax) { input.checked = false; alert('Maximum ' + configMax + ' subjects allowed in this category.'); }
+        updateSubjectCount();
     });
     loadSubjects();
     imageInput.addEventListener('change', () => {
@@ -136,6 +143,12 @@
         try {
             await imageRead;
             if (subjectSection.hidden || !subjectGroups.querySelector('.subject-choice:checked')) { alert('Please select subjects for the selected board and class.'); return; }
+            for (const group of activeSubjectConfig?.groups || []) {
+                const rule = activeSubjectConfig.rules?.[group.key];
+                if (!rule) continue;
+                const count = subjectGroups.querySelectorAll('.subject-choice[data-group="' + group.key + '"]:checked').length;
+                if (count < rule.min || count > rule.max) { alert(group.label + ': select between ' + rule.min + ' and ' + rule.max + ' subjects.'); return; }
+            }
             form.submit();
         } catch { alert('Could not read the selected image.'); }
     });
