@@ -35,12 +35,22 @@ const statusClass = value => ['RECEIVED'].includes(value) ? 'bg-success' : ['OVE
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-body">
         <div class="row g-3">
+            <% if (student.image_mime) { %><div class="col-12"><img src="/students/<%= student.id %>/image" alt="Student photo" class="rounded" style="width:100px;height:100px;object-fit:cover"></div><% } %>
             <div class="col-md-4"><small class="text-muted d-block">Student Name</small><strong><%= student.student_name %></strong></div>
-            <div class="col-md-4"><small class="text-muted d-block">Board</small><strong><%= student.board || '—' %></strong></div>
-            <div class="col-md-4"><small class="text-muted d-block">Class / Stream</small><strong><%= student.student_class || '—' %><%= student.stream ? ' · ' + student.stream : '' %></strong></div>
             <div class="col-md-4"><small class="text-muted d-block">Father Name</small><strong><%= student.father_name || '—' %></strong></div>
-            <div class="col-md-4"><small class="text-muted d-block">Mobile</small><strong><%= student.mobile || student.father_phone || '—' %></strong></div>
+            <div class="col-md-4"><small class="text-muted d-block">Mother Name</small><strong><%= student.mother_name || '—' %></strong></div>
+            <div class="col-md-4"><small class="text-muted d-block">Mobile Number</small><strong><%= student.mobile || student.father_phone || '—' %></strong></div>
+            <div class="col-md-4"><small class="text-muted d-block">Alternate Mobile</small><strong><%= student.alternate_phone || '—' %></strong></div>
+            <div class="col-md-4"><small class="text-muted d-block">WhatsApp Number</small><strong><%= student.whatsapp_number || '—' %></strong></div>
+            <div class="col-md-4"><small class="text-muted d-block">Board</small><strong><%= student.board || '—' %></strong></div>
+            <div class="col-md-4"><small class="text-muted d-block">Class</small><strong><%= student.student_class || '—' %></strong></div>
             <div class="col-md-4"><small class="text-muted d-block">Admission Date</small><strong><%= dateLabel(student.admission_date) %></strong></div>
+            <div class="col-md-4"><small class="text-muted d-block">Category</small><strong><%= student.category_name || '—' %></strong></div>
+            <div class="col-md-4"><small class="text-muted d-block">Subcategory</small><strong><%= student.subcategory_name || '—' %></strong></div>
+            <div class="col-md-4"><small class="text-muted d-block">Total Course Fee</small><strong>₹<%= money(student.total_fee) %></strong></div>
+            <div class="col-12"><small class="text-muted d-block">Address</small><strong><%= student.address || '—' %></strong></div>
+            <div class="col-12"><small class="text-muted d-block">Selected Subjects</small><div class="d-flex flex-wrap gap-2 mt-1"><% (Array.isArray(student.subjects_json) ? student.subjects_json : (typeof student.subjects_json === 'string' ? JSON.parse(student.subjects_json || '[]') : [])).forEach(subject => { %><span class="badge bg-light text-dark border"><%= subject.code ? '(' + subject.code + ') ' : '' %><%= subject.name %></span><% }) %></div></div>
+            <div class="col-12"><small class="text-muted d-block">Remarks</small><strong><%= student.remarks || '—' %></strong></div>
         </div>
     </div>
 </div>
