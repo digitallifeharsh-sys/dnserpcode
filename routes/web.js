@@ -50,6 +50,7 @@ router.post('/students/:id/installments/:installmentId/update', requirePermissio
 router.post('/students/:id/installments/:installmentId/cancel', requirePermission('students', 'UPDATE'), StudentPaymentController.cancelInstallment);
 router.post('/students/installments/:installmentId/cash', requirePermission('students', 'POST'), StudentPaymentController.recordCash);
 router.post('/students/installments/:installmentId/cashfree', requirePermission('students', 'POST'), StudentPaymentController.createCashfreeLink);
+router.get('/students/subject-options', requirePermission('students', 'GET'), StudentController.subjectOptions);
 router.get('/students/categories/:categoryId/subcategories', requirePermission('students', 'GET'), async (req, res) => {
     const categoryId = Number(req.params.categoryId);
     if (!Number.isSafeInteger(categoryId) || categoryId < 1) return res.status(400).json({ error: 'Invalid category.' });
