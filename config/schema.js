@@ -91,6 +91,7 @@ export async function initializeSchema() {
     await addColumnIfMissing('students', 'stream', 'VARCHAR(60) NULL');
     const admissionDateColumnAdded = await addColumnIfMissing('students', 'admission_date', 'DATE NULL');
     await addColumnIfMissing('students', 'is_archived', 'BOOLEAN NOT NULL DEFAULT FALSE');
+    await addColumnIfMissing('students', 'subjects_json', 'JSON NULL');
 
     // Category and subcategory are optional on student admission. Existing values are preserved.
     await db.execute('ALTER TABLE students MODIFY COLUMN category_id BIGINT UNSIGNED NULL');
