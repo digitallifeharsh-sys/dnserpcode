@@ -1,5 +1,6 @@
 import Category from '../models/Category.js';
 import Student from '../models/Student.js';
+import { getSubjectConfig } from '../config/subjectCatalog.js';
 
 const maxImageBytes = 2 * 1024 * 1024;
 const genders = ['Male', 'Female', 'Other'];
@@ -50,7 +51,8 @@ function formStudent(body, imageAction = 'keep') {
         address: String(body.address || '').trim() || null,
         board: String(body.board || '').trim() || null,
         student_class: String(body.student_class || '').trim() || null,
-        stream: String(body.stream || '').trim() || null,
+        stream: null,
+        selected_subjects: Array.isArray(body.subjects) ? body.subjects : (body.subjects ? [body.subjects] : []),
         admission_date: String(body.admission_date || '').trim() || null,
         total_fee: feeText,
         category_id: optionalId(body.category_id),
@@ -66,7 +68,18 @@ function validateStudent(student) {
     if (!student.student_name || student.student_name.length > 160) return 'Student name is required and must be 160 characters or fewer.';
     if (!['NIOS', 'BOSSE'].includes(student.board)) return 'Select NIOS or BOSSE as the board.';
     if (!student.student_class || !['10th', '12th'].includes(student.student_class)) return 'Select 10th or 12th class.';
-    if (student.student_class === '12th' && !student.stream) return 'Select a stream for Class 12th.';
+    const config = getSubjectConfig(student.board, student.student_class);
+    if (!config) return 'Select a valid board and class.';
+    const selected = student.selected_subjects.map(String);
+    if (new Set(selected).size !== selected.length) return 'Duplicate subjects are not allowed.';
+    const allowed = config.groups.flatMap(group => group.subjects.map(item => item.code + '|' + item.name));
+    if (selected.some(value => !allowed.includes(value))) return 'Invalid subject selection for this board and class.';
+    for (const group of config.groups) {
+        const count = selected.filter(value => group.subjects.some(item => item.code + '|' + item.name === value)).length;
+        const rule = config.rules[group.key];
+        if (rule && count < rule.min) return group.label + ': select at least ' + rule.min + ' subjects.';
+        if (rule && count > rule.max) return group.label + ': select no more than ' + rule.max + ' subjects.';
+    }
     if (!isValidDateOnly(student.admission_date)) return 'Select a valid admission date.';
     if (!Number.isFinite(Number(student.total_fee)) || Number(student.total_fee) < 0 || !/^\d{1,8}(?:\.\d{1,2})?$/.test(student.total_fee)) return 'Total fee must be a non-negative amount with up to two decimal places.';
     if (Number.isNaN(student.category_id)) return 'Select a valid category.';
@@ -86,7 +99,7 @@ async function renderForm(res, { student = null, error = null, status = 200 } = 
         student: student || {
             student_name: '', gender: 'Other', father_name: '', mother_name: '', student_number: '',
             mobile: '', father_phone: '', alternate_phone: '', whatsapp_number: '', address: '',
-            board: 'NIOS', student_class: '', stream: '', admission_date: new Date().toISOString().slice(0, 10),
+            board: 'NIOS', student_class: '', stream: '', selected_subjects: [], admission_date: new Date().toISOString().slice(0, 10),
             total_fee: '0.00', category_id: '', subcategory_id: '', remarks: '', hasImage: false
         },
         categories: await Category.listActive(),
@@ -119,6 +132,7 @@ async function save(req, res, id = null) {
         }
     }
     try {
+        student.subjects_json = JSON.stringify(student.selected_subjects.map(value => { const parts = value.split('|'); return { code: parts.shift(), name: parts.join('|') }; }));
         const studentId = id || await Student.create(student);
         if (id) await Student.update(id, student);
         return res.redirect(`/students/${studentId}`);
@@ -159,6 +173,7 @@ export default class StudentController {
         const student = Number.isSafeInteger(id) && id > 0 ? await Student.findById(id) : null;
         if (!student) return res.status(404).send('Student not found.');
         student.hasImage = Boolean(student.image_data);
+        student.selected_subjects = (Array.isArray(student.subjects_json) ? student.subjects_json : JSON.parse(student.subjects_json || '[]')).map(item => item.code + '|' + item.name);
         delete student.image_data;
         return renderForm(res, { student });
     };
@@ -174,6 +189,12 @@ export default class StudentController {
         if (!Number.isSafeInteger(id) || id < 1) return res.status(404).send('Student not found.');
         await Student.archive(id);
         return res.redirect('/students');
+    };
+
+    static subjectOptions = async (req, res) => {
+        const config = getSubjectConfig(String(req.query.board || '').toUpperCase(), String(req.query.student_class || ''));
+        if (!config) return res.status(400).json({ success: false, message: 'Invalid board or class.' });
+        return res.json(config);
     };
 
     static image = async (req, res) => {
