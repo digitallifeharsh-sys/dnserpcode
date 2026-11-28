@@ -10,7 +10,7 @@ function isValidDateOnly(value) {
 
 const fields = `student_name, gender, father_name, mother_name, student_number, father_phone,
     alternate_phone, whatsapp_number, mobile, address, board, student_class, stream, admission_date,
-    total_fee, category_id, subcategory_id, remarks, image_data, image_mime`;
+    total_fee, category_id, subcategory_id, remarks, subjects_json, image_data, image_mime`;
 
 export default class Student {
     static async list(filters = {}) {
