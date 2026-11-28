@@ -40,6 +40,7 @@ router.get('/students', requirePermission('students', 'GET'), StudentController.
 router.get('/students/archived', requirePermission('students', 'GET'), StudentController.archived);
 router.post('/students/:id/restore', requirePermission('students', 'UPDATE'), StudentController.restore);
 router.get('/students/:id/installments.json', requirePermission('students', 'GET'), QRCollectionController.studentInstallments);
+router.get('/students/subject-options', requirePermission('students', 'GET'), StudentController.subjectOptions);
 router.get('/students/new', requirePermission('students', 'GET'), StudentController.createPage);
 router.post('/students', requirePermission('students', 'POST'), StudentController.create);
 router.get('/students/:id/export', requirePermission('students', 'GET'), StudentPaymentController.exportHistory);
@@ -50,7 +51,6 @@ router.post('/students/:id/installments/:installmentId/update', requirePermissio
 router.post('/students/:id/installments/:installmentId/cancel', requirePermission('students', 'UPDATE'), StudentPaymentController.cancelInstallment);
 router.post('/students/installments/:installmentId/cash', requirePermission('students', 'POST'), StudentPaymentController.recordCash);
 router.post('/students/installments/:installmentId/cashfree', requirePermission('students', 'POST'), StudentPaymentController.createCashfreeLink);
-router.get('/students/subject-options', requirePermission('students', 'GET'), StudentController.subjectOptions);
 router.get('/students/categories/:categoryId/subcategories', requirePermission('students', 'GET'), async (req, res) => {
     const categoryId = Number(req.params.categoryId);
     if (!Number.isSafeInteger(categoryId) || categoryId < 1) return res.status(400).json({ error: 'Invalid category.' });
