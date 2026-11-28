@@ -754,3 +754,26 @@ textarea.form-control { min-height:88px; }
   body.sidebar-open { overflow:hidden; touch-action:none; }
   body.sidebar-open .sidebar { overscroll-behavior:contain; }
 }
+
+/* Student admission UI enhancement */
+.student-form-shell{border-radius:16px;overflow:hidden}
+.student-form-shell .card-body{padding:clamp(16px,2.4vw,30px)}
+.student-form-section{padding:22px;border:1px solid #EAECF2;border-radius:14px;background:#fff}
+.student-form-section+.student-form-section{margin-top:22px}
+.student-form-section>h2{display:flex;align-items:center;gap:10px;color:#252A3A;font-size:16px;font-weight:750;border:0!important}
+.student-form-section>h2:before{content:'';width:7px;height:24px;border-radius:8px;background:var(--primary)}
+.student-form-shell .form-label{color:#454B60;font-weight:650}
+.student-form-shell .form-control,.student-form-shell .form-select{border-color:#E1E4EE;border-radius:9px;padding:10px 12px}
+.student-form-shell .form-control:focus,.student-form-shell .form-select:focus{border-color:var(--primary);box-shadow:0 0 0 .2rem rgba(93,95,239,.12)}
+.student-form-shell .card-footer{position:sticky;bottom:0;z-index:4;padding:14px clamp(16px,2.4vw,30px);border-top:1px solid #EAECF2}
+.subject-picker-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.subject-group-card{border:1px solid #E5E8F1;border-radius:13px;padding:15px;background:#FBFCFF}
+.subject-group-title{color:#343A50;font-weight:750;padding-bottom:10px;border-bottom:1px solid #E8EAF2}
+.subject-option-row{padding:7px 8px 7px 32px;margin:0 0 3px;border-radius:8px;min-height:34px;transition:background .15s ease}
+.subject-option-row:hover{background:#F0F1FF}
+.subject-option-row:has(.subject-choice:checked){background:#ECEEFF}
+.subject-option-row .form-check-input{margin-left:-22px;margin-top:.2rem;cursor:pointer}
+.subject-option-row .form-check-label{cursor:pointer;line-height:1.4;color:#454B60}
+.subject-option-row .form-check-input:checked{background-color:var(--primary);border-color:var(--primary)}
+#subject-hint{padding:10px 12px;background:#F6F7FB;border-radius:8px}
+@media(max-width:767.98px){.student-form-section{padding:15px}.student-form-shell .card-footer{position:static}.subject-group-card{padding:12px}.subject-option-row{min-height:40px;padding-top:9px;padding-bottom:9px}}
