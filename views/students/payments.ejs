@@ -37,6 +37,8 @@ const statusClass = value => ['RECEIVED'].includes(value) ? 'bg-success' : ['OVE
         <div class="row g-3">
             <% if (student.image_mime) { %><div class="col-12"><img src="/students/<%= student.id %>/image" alt="Student photo" class="rounded" style="width:100px;height:100px;object-fit:cover"></div><% } %>
             <div class="col-md-4"><small class="text-muted d-block">Student Name</small><strong><%= student.student_name %></strong></div>
+            <div class="col-md-4"><small class="text-muted d-block">Student Number</small><strong><%= student.student_number || student.id %></strong></div>
+            <div class="col-md-4"><small class="text-muted d-block">Gender</small><strong><%= student.gender || "—" %></strong></div>
             <div class="col-md-4"><small class="text-muted d-block">Father Name</small><strong><%= student.father_name || '—' %></strong></div>
             <div class="col-md-4"><small class="text-muted d-block">Mother Name</small><strong><%= student.mother_name || '—' %></strong></div>
             <div class="col-md-4"><small class="text-muted d-block">Mobile Number</small><strong><%= student.mobile || student.father_phone || '—' %></strong></div>
