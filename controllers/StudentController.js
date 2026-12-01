@@ -156,6 +156,46 @@ export default class StudentController {
         });
     };
 
+    static exportAll = async (req, res) => {
+        const students = await Student.exportAll();
+        const { workbook, amountNumber } = await import('../services/xlsx.js');
+        const headings = [
+            'Student ID', 'Student Name', 'Gender', 'Father Name', 'Mother Name',
+            'Student Number', 'Mobile', 'Father Phone', 'Alternate Phone', 'WhatsApp',
+            'Address', 'Board', 'Class', 'Stream', 'Admission Date', 'Total Fee (INR)',
+            'Category', 'Subcategory', 'Selected Subjects', 'Remarks'
+        ];
+        const dateText = value => value ? (value instanceof Date ? value.toISOString().slice(0, 10) : String(value).slice(0, 10)) : '';
+        const rows = students.map(student => {
+            let subjects = [];
+            try {
+                subjects = Array.isArray(student.subjects_json) ? student.subjects_json : JSON.parse(student.subjects_json || '[]');
+            } catch { subjects = []; }
+            const subjectText = subjects.map(subject => [subject.code, subject.name].filter(Boolean).join(' - ')).join(', ');
+            return [
+                student.id, student.student_name, student.gender || '', student.father_name || '',
+                student.mother_name || '', student.student_number || '', student.mobile || '',
+                student.father_phone || '', student.alternate_phone || '', student.whatsapp_number || '',
+                student.address || '', student.board || '', student.student_class || '', student.stream || '',
+                dateText(student.admission_date), amountNumber(student.total_fee), student.category_name || '',
+                student.subcategory_name || '', subjectText, student.remarks || ''
+            ];
+        });
+        if (!rows.length) rows.push(['No active students found']);
+        const bytes = workbook({
+            title: 'DNS Academy - Complete Student Register',
+            studentName: `Total active students: ${students.length}`,
+            studentCode: `Export date: ${new Date().toISOString().slice(0, 10)}`,
+            headings, rows, widths: [12, 26, 14, 24, 24, 20, 18, 18, 18, 18, 36, 14, 12, 14, 18, 18, 20, 20, 48, 40]
+        });
+        res.set({
+            'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition': 'attachment; filename="DNS-Academy-All-Students.xlsx"',
+            'Cache-Control': 'private, no-store'
+        });
+        return res.send(bytes);
+    };
+
     static archived = async (req, res) => res.render('students/archived', {
         title: 'Archived Students', page: 'students', students: await Student.archived()
     });
