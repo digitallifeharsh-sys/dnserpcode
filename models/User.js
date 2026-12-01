@@ -24,6 +24,18 @@ export default class User {
         return result.insertId;
     }
 
+    static async deleteById(id) {
+        const [rows] = await db.execute('SELECT id, permissions FROM users WHERE id = ? LIMIT 1', [id]);
+        if (!rows.length) return { deleted: false, reason: 'not_found' };
+        const permissions = typeof rows[0].permissions === 'string' ? JSON.parse(rows[0].permissions) : rows[0].permissions;
+        if (permissions?.admin) {
+            const [admins] = await db.execute("SELECT COUNT(*) AS total FROM users WHERE is_active = TRUE AND JSON_EXTRACT(permissions, '$.admin') = TRUE");
+            if (Number(admins[0].total) <= 1) return { deleted: false, reason: 'last_admin' };
+        }
+        const [result] = await db.execute('DELETE FROM users WHERE id = ?', [id]);
+        return { deleted: result.affectedRows === 1, reason: result.affectedRows === 1 ? null : 'not_found' };
+    }
+
     static async updatePassword(id, passwordHash) {
         await db.execute('UPDATE users SET password_hash = ? WHERE id = ?', [passwordHash, id]);
     }
