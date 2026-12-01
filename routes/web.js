@@ -37,6 +37,7 @@ router.post('/payments/scheduled/:id/receive', requirePermission('payments', 'PO
 router.post('/payments/scheduled/:id/update', requirePermission('payments', 'UPDATE'), StudentPaymentController.updateScheduledFromPage);
 router.post('/payments/scheduled/:id/cancel', requirePermission('payments', 'UPDATE'), StudentPaymentController.cancelScheduledFromPage);
 router.get('/students', requirePermission('students', 'GET'), StudentController.index);
+router.get('/students/export', requirePermission('students', 'GET'), StudentController.exportAll);
 router.get('/students/archived', requirePermission('students', 'GET'), StudentController.archived);
 router.post('/students/:id/restore', requirePermission('students', 'UPDATE'), StudentController.restore);
 router.get('/students/:id/installments.json', requirePermission('students', 'GET'), QRCollectionController.studentInstallments);
