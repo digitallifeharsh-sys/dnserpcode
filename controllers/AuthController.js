@@ -6,6 +6,11 @@ import Setting from '../models/Setting.js';
 const scrypt = promisify(crypto.scrypt);
 const resources = ['dashboard', 'users', 'students', 'categories', 'payments', 'settings'];
 const allPermissions = () => ({ admin: true, ui: Object.fromEntries(resources.map(resource => [resource, true])) });
+const modulePaths = { dashboard: '/dashboard', students: '/students', categories: '/categories', payments: '/payments/scheduled', users: '/users', settings: '/settings' };
+function landingPath(user) {
+    if (user?.permissions?.admin || user?.permissions?.ui?.dashboard) return '/dashboard';
+    return resources.find(resource => user?.permissions?.ui?.[resource]) ? modulePaths[resources.find(resource => user?.permissions?.ui?.[resource])] : '/login';
+}
 
 async function hashPassword(password) {
     const salt = crypto.randomBytes(16).toString('hex');
@@ -31,7 +36,7 @@ function parsePermissions(input) {
 
 export default class AuthController {
     static async loginPage(req, res) {
-        if (req.user) return res.redirect('/dashboard');
+        if (req.user) return res.redirect(landingPath(req.user));
         const [rows] = await (await import('../config/database.js')).default.execute('SELECT COUNT(*) AS count FROM users');
         res.render('auth/login', { layout: 'layouts/auth', title: 'Login', firstRun: Number(rows[0].count) === 0, error: null });
     }
