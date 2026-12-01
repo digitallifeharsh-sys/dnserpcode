@@ -124,6 +124,35 @@ export default class AuthController {
         }
     }
 
+    static async deleteUser(req, res) {
+        const userId = Number(req.params.id);
+        const renderUsers = (error = null, success = null, status = 200) =>
+            res.status(status).render('users/index', {
+                title: 'Users', page: 'users', users: null, resources, error, success
+            });
+        if (!Number.isSafeInteger(userId) || userId < 1) return res.redirect('/users');
+        if (userId === Number(req.user?.id)) {
+            return res.status(400).render('users/index', {
+                title: 'Users', page: 'users', users: await User.list(), resources,
+                error: 'You cannot delete the account currently logged in.', success: null
+            });
+        }
+        const result = await User.deleteById(userId);
+        if (result.reason === 'last_admin') {
+            return res.status(400).render('users/index', {
+                title: 'Users', page: 'users', users: await User.list(), resources,
+                error: 'The last active administrator cannot be deleted.', success: null
+            });
+        }
+        if (!result.deleted) {
+            return res.status(404).render('users/index', {
+                title: 'Users', page: 'users', users: await User.list(), resources,
+                error: 'User was not found.', success: null
+            });
+        }
+        return res.redirect('/users');
+    }
+
     static async settingsPage(req, res) {
         res.render('settings/index', { title: 'Settings', page: 'settings', apiKeySet: Boolean(await Setting.get('twofactor_api_key')), error: null, success: null });
     }
