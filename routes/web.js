@@ -8,6 +8,7 @@ import Student from '../models/Student.js';
 import StudentPaymentController from '../controllers/StudentPaymentController.js';
 import QRCollectionController from '../controllers/QRCollectionController.js';
 import { requireAuth, requirePermission } from '../middleware/auth.js';
+import Notification from '../models/Notification.js';
 
 const router = express.Router();
 
@@ -23,6 +24,10 @@ router.post('/api/v1/course-payments/webhook', StudentPaymentController.cashfree
 router.use(requireAuth);
 router.get('/', requirePermission('dashboard', 'GET'), DashboardController.index);
 router.get('/dashboard', requirePermission('dashboard', 'GET'), DashboardController.index);
+router.post('/notifications/read-all', requirePermission('dashboard', 'POST'), async (req, res) => {
+    await Notification.markAllRead();
+    return res.redirect('/dashboard');
+});
 router.get('/users', requirePermission('users', 'GET'), AuthController.usersPage);
 router.post('/users', requirePermission('users', 'POST'), AuthController.createUser);
 router.post('/users/:id/delete', requirePermission('users', 'DELETE'), AuthController.deleteUser);
