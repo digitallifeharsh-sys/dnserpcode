@@ -46,6 +46,7 @@ router.get('/students', requirePermission('students', 'GET'), StudentController.
 router.get('/students/export', requirePermission('students', 'GET'), StudentController.exportAll);
 router.get('/students/archived', requirePermission('students', 'GET'), StudentController.archived);
 router.post('/students/:id/restore', requirePermission('students', 'UPDATE'), StudentController.restore);
+router.post('/students/archived/:id/delete', requirePermission('students', 'DELETE'), StudentController.deleteArchived);
 router.get('/students/:id/installments.json', requirePermission('students', 'GET'), QRCollectionController.studentInstallments);
 router.get('/students/subject-options', requirePermission('students', 'GET'), StudentController.subjectOptions);
 router.get('/students/new', requirePermission('students', 'GET'), StudentController.createPage);
