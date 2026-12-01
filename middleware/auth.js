@@ -3,7 +3,6 @@ import User from '../models/User.js';
 
 const sessions = new Map();
 const cookieName = 'erp_session';
-const cookieSecret = process.env.SESSION_SECRET || 'replace-this-session-secret';
 
 export function sessionMiddleware(req, res, next) {
     let token = req.headers.cookie?.split(';').map(v => v.trim()).find(v => v.startsWith(`${cookieName}=`))?.split('=')[1];
@@ -14,13 +13,10 @@ export function sessionMiddleware(req, res, next) {
     }
     const session = sessions.get(token);
     req.session = session;
-    req.login = (userId) => {
-        session.userId = userId;
-    };
+    req.login = userId => { session.userId = userId; };
     req.logout = () => {
         if (token) sessions.delete(token);
         res.setHeader('Set-Cookie', `${cookieName}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`);
-        sessions.delete(token);
         req.session = {};
     };
     next();
@@ -40,11 +36,11 @@ export function requireAuth(req, res, next) {
     next();
 }
 
-export function requirePermission(resource, action) {
+export function requirePermission(resource) {
     return (req, res, next) => {
-        const perms = req.user?.permissions || {};
-        if (perms.admin || perms.crud?.[resource]?.[action] || perms[resource]?.[action]) return next();
-        return res.status(403).send('403 - You do not have permission to perform this action');
+        const permissions = req.user?.permissions || {};
+        if (permissions.admin || permissions.ui?.[resource]) return next();
+        return res.status(403).send('403 - You do not have access to this module.');
     };
 }
 
