@@ -186,7 +186,7 @@ export default class StudentController {
             title: 'DNS Academy - Complete Student Register',
             studentName: `Total active students: ${students.length}`,
             studentCode: `Export date: ${new Date().toISOString().slice(0, 10)}`,
-            headings, rows, widths: [12, 26, 14, 24, 24, 20, 18, 18, 18, 18, 36, 14, 12, 14, 18, 18, 20, 20, 48, 40]
+            headings, rows, sheetName: 'Students', widths: [12, 26, 14, 24, 24, 20, 18, 18, 18, 18, 36, 14, 12, 14, 18, 18, 20, 20, 48, 40]
         });
         res.set({
             'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
