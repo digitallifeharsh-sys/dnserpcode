@@ -5,8 +5,7 @@ import Setting from '../models/Setting.js';
 
 const scrypt = promisify(crypto.scrypt);
 const resources = ['dashboard', 'users', 'students', 'categories', 'payments', 'settings'];
-const actions = ['GET', 'POST', 'UPDATE', 'DELETE'];
-const allPermissions = () => ({ admin: true, ui: Object.fromEntries(resources.map(r => [r, true])), crud: Object.fromEntries(resources.map(r => [r, Object.fromEntries(actions.map(a => [a, true]))])) });
+const allPermissions = () => ({ admin: true, ui: Object.fromEntries(resources.map(resource => [resource, true])) });
 
 async function hashPassword(password) {
     const salt = crypto.randomBytes(16).toString('hex');
@@ -17,14 +16,16 @@ async function validPassword(password, stored) {
     const [salt, hash] = (stored || '').split(':');
     if (!salt || !hash) return false;
     const candidate = await scrypt(password, salt, 64);
-    return crypto.timingSafeEqual(candidate, Buffer.from(hash, 'hex'));
+    const expected = Buffer.from(hash, 'hex');
+    return candidate.length === expected.length && crypto.timingSafeEqual(candidate, expected);
 }
 
 function parsePermissions(input) {
+    const selected = input?.ui;
+    const selectedModules = Array.isArray(selected) ? selected : (selected ? [selected] : []);
     return {
         admin: false,
-        ui: Object.fromEntries(resources.map(r => [r, input?.ui?.includes(r) || false])),
-        crud: Object.fromEntries(resources.map(r => [r, Object.fromEntries(actions.map(a => [a, input?.crud?.[r]?.includes(a) || false]))]))
+        ui: Object.fromEntries(resources.map(resource => [resource, selectedModules.includes(resource)]))
     };
 }
 
@@ -51,8 +52,9 @@ export default class AuthController {
             if (!response.ok || result.Status !== 'Success') throw new Error('OTP request rejected');
             req.session.otpSessionId = result.Details;
             return res.redirect('/verify-otp');
-        } catch (error) {
+        } catch {
             delete req.session.pendingOtpUser;
+            delete req.session.otpSessionId;
             return res.status(502).render('auth/login', { layout: 'layouts/auth', title: 'Login', firstRun: false, error: 'Could not send OTP. Check the 2Factor API key and user phone number.' });
         }
     }
@@ -67,6 +69,7 @@ export default class AuthController {
         if (!pendingOtpUser || !otpSessionId) return res.redirect('/login');
         try {
             const apiKey = await Setting.get('twofactor_api_key');
+            if (!apiKey) throw new Error('OTP provider is not configured');
             const response = await fetch(`https://2factor.in/API/V1/${encodeURIComponent(apiKey)}/SMS/VERIFY/${encodeURIComponent(otpSessionId)}/${encodeURIComponent(String(req.body.otp || ''))}`, { method: 'POST' });
             const result = await response.json();
             if (!response.ok || result.Status !== 'Success' || result.Details !== 'OTP Matched') throw new Error('Invalid OTP');
@@ -92,18 +95,26 @@ export default class AuthController {
     static logout(req, res) { req.logout(); res.redirect('/login'); }
 
     static async usersPage(req, res) {
-        res.render('users/index', { title: 'Users', page: 'users', users: await User.list(), resources, actions, error: null, success: null });
+        res.render('users/index', { title: 'Users', page: 'users', users: await User.list(), resources, error: null, success: null });
     }
 
     static async createUser(req, res) {
-        const { name, username, phone, password } = req.body;
-        if (!name || !username || !phone || !password || String(password).length < 10) return res.status(400).send('Name, username, phone, and a password of at least 10 characters are required.');
+        const name = String(req.body.name || '').trim();
+        const username = String(req.body.username || '').trim();
+        const phone = String(req.body.phone || '').trim();
+        const password = String(req.body.password || '');
+        if (!name || !username || !phone || password.length < 10) {
+            return res.status(400).render('users/index', { title: 'Users', page: 'users', users: await User.list(), resources, error: 'Name, username, phone, and a password of at least 10 characters are required.', success: null });
+        }
+        const permissions = parsePermissions(req.body.permissions || {});
+        if (!Object.values(permissions.ui).some(Boolean)) {
+            return res.status(400).render('users/index', { title: 'Users', page: 'users', users: await User.list(), resources, error: 'Select at least one dashboard module for this user.', success: null });
+        }
         try {
-            const permissions = parsePermissions(req.body.permissions || {});
-            const [result] = await (await import('../config/database.js')).default.execute('INSERT INTO users (name, username, phone, password_hash, permissions) VALUES (?, ?, ?, ?, ?)', [name, username, phone, await hashPassword(password), JSON.stringify(permissions)]);
+            await User.create({ name, username, phone, passwordHash: await hashPassword(password), permissions });
             return res.redirect('/users');
         } catch (error) {
-            if (error.code === 'ER_DUP_ENTRY') return res.status(409).send('That username is already in use.');
+            if (error.code === 'ER_DUP_ENTRY') return res.status(409).render('users/index', { title: 'Users', page: 'users', users: await User.list(), resources, error: 'That username is already in use.', success: null });
             throw error;
         }
     }
