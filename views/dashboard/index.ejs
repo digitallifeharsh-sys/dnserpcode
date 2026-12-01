@@ -1,3 +1,19 @@
+<% if (notifications?.length) { %>
+<div class="dashboard-card mb-4">
+    <div class="card-heading">
+        <div><h5><i class="fas fa-bell me-2 text-warning"></i>Payment Reminders <span class="badge text-bg-warning ms-1"><%= unreadNotificationCount || 0 %> new</span></h5><p>Scheduled payments due tomorrow or today</p></div>
+        <% if (unreadNotificationCount) { %><form method="post" action="/notifications/read-all"><button class="btn btn-sm btn-outline-secondary" type="submit">Mark all as read</button></form><% } %>
+    </div>
+    <div class="list-group list-group-flush">
+        <% notifications.forEach(item => { %>
+        <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-3 <%= item.is_read ? 'text-muted' : '' %>" href="/students/<%= item.student_id %>">
+            <span><strong><%= item.student_name %></strong> — <%= item.title %><small class="d-block text-muted"><%= item.message %> Due: <%= new Date(item.due_date).toLocaleDateString('en-IN') %></small></span>
+            <span class="text-nowrap fw-semibold">₹<%= Number(item.amount).toFixed(2) %></span>
+        </a>
+        <% }) %>
+    </div>
+</div>
+<% } %>
 <div class="page-heading"><div><h3>Dashboard Overview</h3><p>DNS Academy fee and student summary.</p></div><div class="heading-actions"><a href="/students/new" class="btn btn-primary"><i class="fas fa-plus me-2"></i>New Admission</a></div></div>
 <div class="row g-4 mb-4"><% stats.forEach(stat => { %><div class="col-xl-3 col-md-6"><div class="stat-card"><div class="stat-top"><div><p><%= stat.title %></p><h3><%= stat.value %></h3></div><div class="stat-icon <%= stat.color %>"><i class="fas <%= stat.icon %>"></i></div></div></div></div><% }) %></div>
 <div class="row g-4">
