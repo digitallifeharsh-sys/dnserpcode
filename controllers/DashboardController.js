@@ -1,8 +1,12 @@
 import db from '../config/database.js';
+import Notification from '../models/Notification.js';
 
 export default class DashboardController {
     static index = async (req, res) => {
         try {
+            await Notification.refreshPaymentReminders();
+            const notifications = await Notification.listRecent(12);
+            const unreadNotificationCount = notifications.filter(item => !item.is_read).length;
             const [[studentStats]] = await db.execute(`
                 SELECT COUNT(*) AS total_students,
                        SUM(CASE WHEN is_archived = FALSE THEN 1 ELSE 0 END) AS active_students,
@@ -90,7 +94,7 @@ export default class DashboardController {
                 { title: 'General QR Collection', value: money(generalStats.general_collected), icon: 'fa-qrcode', color: 'info' },
                 { title: 'Overdue Payments', value: Number(overdueCount.total || 0).toLocaleString('en-IN'), icon: 'fa-clock', color: 'warning' }
             ];
-            return res.render('dashboard/index', { title: 'Dashboard', page: 'dashboard', stats, upcoming, overdue });
+            return res.render('dashboard/index', { title: 'Dashboard', page: 'dashboard', stats, upcoming, overdue, notifications, unreadNotificationCount });
         } catch (error) {
             console.error('Dashboard Error:', error);
             return res.status(500).send('Dashboard could not be loaded. Check database migrations and server logs.');
