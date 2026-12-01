@@ -197,8 +197,25 @@ export default class StudentController {
     };
 
     static archived = async (req, res) => res.render('students/archived', {
-        title: 'Archived Students', page: 'students', students: await Student.archived()
+        title: 'Archived Students', page: 'students', students: await Student.archived(),
+        error: req.query.error || null, success: req.query.success || null
     });
+
+    static deleteArchived = async (req, res) => {
+        const id = Number(req.params.id);
+        if (!Number.isSafeInteger(id) || id < 1) return res.redirect('/students/archived?error=Invalid%20student');
+        const student = await Student.findById(id);
+        if (!student || !student.is_archived) return res.redirect('/students/archived?error=Archived%20student%20not%20found');
+        try {
+            await Student.delete(id);
+            return res.redirect('/students/archived?success=Student%20permanently%20deleted');
+        } catch (error) {
+            if (error.code === 'ER_ROW_IS_REFERENCED_2') {
+                return res.redirect('/students/archived?error=This%20student%20has%20linked%20scheduled%20payments.%20Resolve%20those%20records%20before%20deleting.');
+            }
+            throw error;
+        }
+    };
 
     static restore = async (req, res) => {
         await Student.restore(Number(req.params.id));
