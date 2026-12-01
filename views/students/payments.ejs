@@ -38,14 +38,15 @@ const statusClass = value => ['RECEIVED'].includes(value) ? 'bg-success' : ['OVE
             <% if (student.image_mime) { %><div class="col-12"><img src="/students/<%= student.id %>/image" alt="Student photo" class="rounded" style="width:100px;height:100px;object-fit:cover"></div><% } %>
             <div class="col-md-4"><small class="text-muted d-block">Student Name</small><strong><%= student.student_name %></strong></div>
             <div class="col-md-4"><small class="text-muted d-block">Student Number</small><strong><%= student.student_number || student.id %></strong></div>
-            <div class="col-md-4"><small class="text-muted d-block">Gender</small><strong><%= student.gender || "—" %></strong></div>
             <div class="col-md-4"><small class="text-muted d-block">Father Name</small><strong><%= student.father_name || '—' %></strong></div>
             <div class="col-md-4"><small class="text-muted d-block">Mother Name</small><strong><%= student.mother_name || '—' %></strong></div>
-            <div class="col-md-4"><small class="text-muted d-block">Mobile Number</small><strong><%= student.mobile || '—' %></strong></div>\n            <div class="col-md-4"><small class="text-muted d-block">Father Phone</small><strong><%= student.father_phone || '—' %></strong></div>
+            <div class="col-md-4"><small class="text-muted d-block">Mobile Number</small><strong><%= student.mobile || '—' %></strong></div>
+<div class="col-md-4"><small class="text-muted d-block">Father Phone</small><strong><%= student.father_phone || '—' %></strong></div>
             <div class="col-md-4"><small class="text-muted d-block">Alternate Mobile</small><strong><%= student.alternate_phone || '—' %></strong></div>
             <div class="col-md-4"><small class="text-muted d-block">WhatsApp Number</small><strong><%= student.whatsapp_number || '—' %></strong></div>
             <div class="col-md-4"><small class="text-muted d-block">Board</small><strong><%= student.board || '—' %></strong></div>
-            <div class="col-md-4"><small class="text-muted d-block">Class</small><strong><%= student.student_class || '—' %></strong></div>\n            <div class="col-md-4"><small class="text-muted d-block">Stream</small><strong><%= student.stream || '—' %></strong></div>
+            <div class="col-md-4"><small class="text-muted d-block">Class</small><strong><%= student.student_class || '—' %></strong></div>
+<div class="col-md-4"><small class="text-muted d-block">Stream</small><strong><%= student.stream || '—' %></strong></div>
             <div class="col-md-4"><small class="text-muted d-block">Admission Date</small><strong><%= dateLabel(student.admission_date) %></strong></div>
             <div class="col-md-4"><small class="text-muted d-block">Category</small><strong><%= student.category_name || '—' %></strong></div>
             <div class="col-md-4"><small class="text-muted d-block">Subcategory</small><strong><%= student.subcategory_name || '—' %></strong></div>
