@@ -25,6 +25,7 @@ router.get('/', requirePermission('dashboard', 'GET'), DashboardController.index
 router.get('/dashboard', requirePermission('dashboard', 'GET'), DashboardController.index);
 router.get('/users', requirePermission('users', 'GET'), AuthController.usersPage);
 router.post('/users', requirePermission('users', 'POST'), AuthController.createUser);
+router.post('/users/:id/delete', requirePermission('users', 'DELETE'), AuthController.deleteUser);
 router.get('/settings', requirePermission('settings', 'GET'), AuthController.settingsPage);
 router.post('/settings', requirePermission('settings', 'UPDATE'), AuthController.saveSettings);
 router.get('/cashfree', requirePermission('payments', 'GET'), CashfreeController.settingsPage);
