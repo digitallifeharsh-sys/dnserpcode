@@ -46,6 +46,22 @@ export default class Student {
     }
 
 
+    static async exportAll() {
+        const [rows] = await db.execute(`
+            SELECT s.id, s.student_name, s.gender, s.father_name, s.mother_name, s.student_number,
+                   s.father_phone, s.alternate_phone, s.whatsapp_number, s.mobile, s.address,
+                   s.board, s.student_class, s.stream, s.admission_date, s.total_fee,
+                   s.category_id, c.name AS category_name, s.subcategory_id, sc.name AS subcategory_name,
+                   s.remarks, s.subjects_json, s.created_at, s.updated_at
+            FROM students s
+            LEFT JOIN categories c ON c.id = s.category_id
+            LEFT JOIN subcategories sc ON sc.id = s.subcategory_id
+            WHERE s.is_archived = FALSE
+            ORDER BY s.admission_date DESC, s.id DESC
+        `);
+        return rows;
+    }
+
     static async paymentOptions() {
         const [rows] = await db.execute(`
             SELECT id, student_name, student_number, total_fee, mobile, alternate_phone
