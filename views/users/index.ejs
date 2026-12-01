@@ -34,12 +34,13 @@
     <div class="card-body">
         <h2 class="h5 mb-3">Existing Users</h2>
         <div class="table-responsive"><table class="table align-middle">
-            <thead><tr><th>Name</th><th>Username</th><th>Phone</th><th>Module Access</th><th>Status</th></tr></thead>
+            <thead><tr><th>Name</th><th>Username</th><th>Phone</th><th>Module Access</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody><% users.forEach(u => { const enabled = resources.filter(r => u.permissions?.admin || u.permissions?.ui?.[r]); %>
                 <tr>
                     <td class="fw-semibold"><%= u.name %></td><td><%= u.username %></td><td><%= u.phone %></td>
                     <td><div class="d-flex flex-wrap gap-1"><% if (u.permissions?.admin) { %><span class="badge text-bg-primary">All modules</span><% } else if (enabled.length) { enabled.forEach(r => { %><span class="badge bg-light text-dark border text-capitalize"><%= r %></span><% }) } else { %><span class="text-muted small">No modules</span><% } %></div></td>
                     <td><span class="badge <%= u.is_active ? 'text-bg-success' : 'text-bg-secondary' %>"><%= u.is_active ? 'Active' : 'Disabled' %></span></td>
+                    <td><% if (Number(currentUser?.id) !== Number(u.id)) { %><form method="post" action="/users/<%= u.id %>/delete" onsubmit="return confirm('Permanently delete this user account? This cannot be undone.');"><button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash-alt me-1"></i>Delete</button></form><% } else { %><span class="text-muted small">Current user</span><% } %></td>
                 </tr>
             <% }) %></tbody>
         </table></div>
