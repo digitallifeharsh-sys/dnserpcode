@@ -166,6 +166,23 @@ export async function initializeSchema() {
     await addColumnIfMissing('fee_payments', 'source_student_payment_id', 'BIGINT UNSIGNED NULL UNIQUE');
     await createScheduledPaymentTables();
     await addColumnIfMissing('scheduled_payments', 'transaction_reference', 'VARCHAR(120) NULL');
+    await db.execute(`CREATE TABLE IF NOT EXISTS dashboard_notifications (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        source_type ENUM('scheduled_payment','student_installment') NOT NULL,
+        source_id BIGINT UNSIGNED NOT NULL,
+        reminder_type ENUM('ONE_DAY_BEFORE','DUE_TODAY') NOT NULL,
+        student_id BIGINT UNSIGNED NOT NULL,
+        student_name VARCHAR(160) NOT NULL,
+        title VARCHAR(120) NOT NULL,
+        amount DECIMAL(10,2) NOT NULL DEFAULT 0,
+        due_date DATE NOT NULL,
+        message VARCHAR(255) NOT NULL,
+        is_read BOOLEAN NOT NULL DEFAULT FALSE,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        read_at DATETIME NULL,
+        UNIQUE KEY uq_dashboard_reminder (source_type, source_id, reminder_type, due_date),
+        KEY idx_dashboard_notification_read (is_read, due_date)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
 
     // Keep previously recorded successful Cashfree/manual student payments visible
     // in the unified fee-payment history. source_student_payment_id prevents duplicates.
